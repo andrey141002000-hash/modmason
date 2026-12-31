@@ -1,2 +1,2 @@
-# ModForge Studio uses only the Python standard library.
+# ModMason Studio uses only the Python standard library.
 # Python 3.10+ required. This file is intentionally empty of dependencies.

@@ -1,4 +1,4 @@
-"""ModForge Studio CLI.
+"""ModMason Studio CLI.
 
 Examples:
   python mf.py doctor
@@ -14,11 +14,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from modforge import studio, scaffold  # noqa: E402
+from modmason import studio, scaffold  # noqa: E402
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="mf", description="ModForge Studio CLI")
+    ap = argparse.ArgumentParser(prog="mf", description="ModMason Studio CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("doctor")

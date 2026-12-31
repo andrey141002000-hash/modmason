@@ -9,14 +9,14 @@ from . import pngutil
 
 def default_workspace() -> str:
     # Explicit override (useful for portable installs / screenshots / CI)
-    env = os.environ.get("MODFORGE_WORKSPACE")
+    env = os.environ.get("MODMASON_WORKSPACE")
     if env:
         return os.path.abspath(env)
     # Frozen (PyInstaller) build: use the folder containing the executable,
-    # so a portable ModForgeStudio folder can sit next to the user's mod projects.
+    # so a portable ModMasonStudio folder can sit next to the user's mod projects.
     if getattr(sys, "frozen", False):
         return os.path.dirname(os.path.abspath(sys.executable))
-    # .../<workspace>/modforge-studio -> parent is the workspace
+    # .../<workspace>/modmason -> parent is the workspace
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     return os.path.dirname(here)
 
@@ -35,7 +35,7 @@ def list_mods(workspace: str):
                 if jars:
                     jar = os.path.join(jar_dir, sorted(jars)[-1])
             mods.append({"name": name, "path": p, "jar": jar,
-                         "has_manifest": os.path.exists(os.path.join(p, "modforge.json"))})
+                         "has_manifest": os.path.exists(os.path.join(p, "modmason.json"))})
     return mods
 
 

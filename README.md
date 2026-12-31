@@ -1,26 +1,26 @@
-# 🛠 ModForge Studio
+# 🛠 ModMason Studio
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20(.zip)-0078D4?logo=windows&logoColor=white)](https://github.com/andrey141002000-hash/modforge-studio/releases/latest)
-[![Release](https://img.shields.io/github/v/release/andrey141002000-hash/modforge-studio?include_prereleases&label=release)](https://github.com/andrey141002000-hash/modforge-studio/releases)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20(.zip)-0078D4?logo=windows&logoColor=white)](https://github.com/andrey141002000-hash/modmason/releases/latest)
+[![Release](https://img.shields.io/github/v/release/andrey141002000-hash/modmason?include_prereleases&label=release)](https://github.com/andrey141002000-hash/modmason/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **Локальный генератор ассетов и каркаса Fabric-модов для Minecraft 1.21.1.**
 
-> **Готовая Windows-версия (без установки Python):** скачай `ModForgeStudio-0.1.0-beta-windows.zip`
-> из [Releases](https://github.com/andrey141002000-hash/modforge-studio/releases/latest), распакуй и запусти `ModForgeStudio.exe`.
+> **Готовая Windows-версия (без установки Python):** скачай `ModMasonStudio-0.1.1-beta-windows.zip`
+> из [Releases](https://github.com/andrey141002000-hash/modmason/releases/latest), распакуй и запусти `ModMasonStudio.exe`.
 > SmartScreen может предупредить (нет подписи): **Подробнее → Всё равно запустить**.
 
-ModForge Studio — это настольное приложение (Tkinter) + веб-интерфейс + CLI на одном ядре.
+ModMason Studio — это настольное приложение (Tkinter) + веб-интерфейс + CLI на одном ядре.
 Оно автоматизирует самую повторяющуюся часть моддинга: генерацию текстур, моделей,
 blockstate, локализации, лут-таблиц, скаффолд нового Fabric-проекта и запуск сборки Gradle.
 
-> Статус: **0.1.0-beta**. Инструмент уже рабочий и им можно пользоваться, но генерация
+> Статус: **0.1.1-beta**. Инструмент уже рабочий и им можно пользоваться, но генерация
 > Java-логики пока минимальна (каркас предмета/блока). Сложные мобы/GUI/измерения
 > генерируются как ассеты, а логика дописывается вручную.
 
-![ModForge Studio — окружение](docs/screenshots/studio.png)
+![ModMason Studio — окружение](docs/screenshots/studio.png)
 
-![ModForge Studio — генератор текстур](docs/screenshots/textures.png)
+![ModMason Studio — генератор текстур](docs/screenshots/textures.png)
 
 ---
 
@@ -55,15 +55,15 @@ blockstate, локализации, лут-таблиц, скаффолд нов
 ## 🚀 Быстрый старт
 
 ```bash
-git clone https://github.com/andrey141002000-hash/modforge-studio.git
-cd modforge-studio
+git clone https://github.com/andrey141002000-hash/modmason.git
+cd modmason
 python desktop.py
 ```
 
 Или на Windows:
 
-1. Двойной клик по **`ModForge Desktop.bat`** (запуск с консолью)
-   либо **`ModForge Desktop.vbs`** (тихий запуск без консоли).
+1. Двойной клик по **`ModMason Desktop.bat`** (запуск с консолью)
+   либо **`ModMason Desktop.vbs`** (тихий запуск без консоли).
 2. (Необязательно) Создай ярлык на рабочем столе:
    **правый клик по `install_shortcut.ps1` → «Выполнить с помощью PowerShell»**.
 
@@ -74,8 +74,8 @@ python app.py
 # открыть http://127.0.0.1:8765
 ```
 
-> Рабочая папка с модами по умолчанию — **родительская папка** относительно `modforge-studio/`.
-> Можно переопределить переменной окружения `MODFORGE_WORKSPACE`.
+> Рабочая папка с модами по умолчанию — **родительская папка** относительно `modmason/`.
+> Можно переопределить переменной окружения `MODMASON_WORKSPACE`.
 
 ---
 
@@ -107,16 +107,16 @@ python mf.py serve
 ## 🗂 Структура
 
 ```
-modforge-studio/
+modmason/
 ├─ desktop.py              # Tkinter desktop-приложение
 ├─ app.py                  # веб-сервер + JSON API
 ├─ mf.py                   # CLI
-├─ ModForge Desktop.bat    # запуск desktop (консоль)
-├─ ModForge Desktop.vbs    # тихий запуск desktop
+├─ ModMason Desktop.bat    # запуск desktop (консоль)
+├─ ModMason Desktop.vbs    # тихий запуск desktop
 ├─ install_shortcut.ps1    # ярлык на рабочий стол
-├─ assets/modforge.ico     # иконка
+├─ assets/modmason.ico     # иконка
 ├─ web/index.html          # веб-интерфейс
-└─ modforge/
+└─ modmason/
    ├─ pngutil.py           # PNG-кодировщик + процедурные текстуры
    ├─ scaffold.py          # генерация Fabric-проекта
    └─ studio.py            # doctor, список модов, экспорт ассетов, сборка
@@ -131,7 +131,7 @@ modforge-studio/
   (Gradle Wrapper копируется из существующего проекта или добавляется вручную).
 - `studio.py` находит проекты по наличию `gradlew.bat`, мерджит `lang/*.json`,
   создаёт модели/blockstate/лут и запускает `gradlew build`.
-- Desktop и веб делят одно ядро `modforge/`, поэтому результаты идентичны.
+- Desktop и веб делят одно ядро `modmason/`, поэтому результаты идентичны.
 
 ---
 
@@ -157,6 +157,6 @@ modforge-studio/
 
 ## 📄 Лицензия
 
-[MIT](LICENSE) © 2026 Andrei and ModForge Studio contributors.
+[MIT](LICENSE) © 2026 Andrei and ModMason Studio contributors.
 
 Сгенерированные текстуры/звуки процедурные и могут свободно использоваться в ваших модах.

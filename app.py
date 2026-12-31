@@ -1,6 +1,6 @@
-"""ModForge Studio - local web app for Fabric modding automation.
+"""ModMason Studio - local web app for Fabric modding automation.
 
-Run:  python app.py   (or double-click "ModForge Studio.bat")
+Run:  python app.py   (or double-click "ModMason Studio.bat")
 Then open http://127.0.0.1:8765
 """
 import json
@@ -10,11 +10,11 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from modforge import studio, scaffold  # noqa: E402
+from modmason import studio, scaffold  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(ROOT, "web")
-PORT = int(os.environ.get("MODFORGE_PORT", "8765"))
+PORT = int(os.environ.get("MODMASON_PORT", "8765"))
 
 
 def _donor(workspace: str):
@@ -104,7 +104,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://127.0.0.1:{PORT}"
-    print("ModForge Studio running at", url)
+    print("ModMason Studio running at", url)
     print("Workspace:", studio.default_workspace())
     try:
         webbrowser.open(url)

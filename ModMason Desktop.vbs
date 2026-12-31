@@ -1,4 +1,4 @@
-' ModForge Studio - silent desktop launcher (no console window)
+' ModMason Studio - silent desktop launcher (no console window)
 ' Uses this script's own folder and pythonw from PATH.
 Option Explicit
 Dim fso, sh, scriptDir

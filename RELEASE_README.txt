@@ -1,8 +1,8 @@
-ModForge Studio 0.1.0-beta (Windows)
+ModMason Studio 0.1.1-beta (Windows)
 ====================================
 
 Запуск:
-  Дважды кликни ModForgeStudio.exe
+  Дважды кликни ModMasonStudio.exe
 
 Это бета-версия. При первом запуске Windows SmartScreen может показать
 предупреждение (издатель не подписан): нажми «Подробнее» -> «Всё равно запустить».
@@ -20,6 +20,6 @@ ModForge Studio 0.1.0-beta (Windows)
   - Диагностика Java/Git/FFmpeg
 
 Исходники и обновления:
-  https://github.com/andrey141002000-hash/modforge-studio
+  https://github.com/andrey141002000-hash/modmason
 
 Лицензия: MIT

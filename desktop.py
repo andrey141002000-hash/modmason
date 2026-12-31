@@ -1,6 +1,6 @@
-"""ModForge Studio - native desktop application (Tkinter).
+"""ModMason Studio - native desktop application (Tkinter).
 
-Uses the same modforge core as the web app. No third-party packages.
+Uses the same modmason core as the web app. No third-party packages.
 Run:  pythonw desktop.py   or   python desktop.py
 """
 import os
@@ -11,14 +11,14 @@ import queue
 import ctypes
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from modforge import studio, scaffold  # noqa: E402
+from modmason import studio, scaffold  # noqa: E402
 
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(1)
 except Exception:
     pass
 try:
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("modforge.studio.1")
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("modmason.studio.1")
 except Exception:
     pass
 
@@ -34,7 +34,7 @@ def _resource(rel: str) -> str:
     return os.path.join(base, rel)
 
 
-ICON = _resource(os.path.join("assets", "modforge.ico"))
+ICON = _resource(os.path.join("assets", "modmason.ico"))
 WS = studio.default_workspace()
 
 BG = "#0e1016"
@@ -50,7 +50,7 @@ ACC2 = "#37d0c0"
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("ModForge Studio v0.1.0-beta — Fabric Mod Factory")
+        self.title("ModMason Studio v0.1.1-beta — Fabric Mod Factory")
         self.geometry("1120x760")
         self.minsize(960, 640)
         self.configure(bg=BG)
@@ -136,8 +136,8 @@ class App(tk.Tk):
         fm.add_command(label="Выход", command=self.destroy)
         m.add_cascade(label="Файл", menu=fm)
         hm = tk.Menu(m, tearoff=0, bg=PANEL, fg=TXT, activebackground=ACC, activeforeground="#fff")
-        hm.add_command(label="О ModForge Studio", command=lambda: messagebox.showinfo(
-            "О программе", "ModForge Studio 1.0\nЛокальная фабрика Fabric-модов (1.21.1).\n"
+        hm.add_command(label="О ModMason Studio", command=lambda: messagebox.showinfo(
+            "О программе", "ModMason Studio 0.1.1-beta\nЛокальная фабрика Fabric-модов (1.21.1).\n"
                            "Текстуры, скаффолд, сборка, диагностика."))
         m.add_cascade(label="Помощь", menu=hm)
         self.config(menu=m)
