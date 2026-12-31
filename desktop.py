@@ -23,10 +23,18 @@ except Exception:
     pass
 
 import tkinter as tk  # noqa: E402
-from tkinter import ttk, colorchooser, messagebox, scrolledtext  # noqa: E402
+from tkinter import ttk, colorchooser, messagebox, scrolledtext, filedialog  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-ICON = os.path.join(ROOT, "assets", "modforge.ico")
+
+
+def _resource(rel: str) -> str:
+    # PyInstaller onefile extracts data into sys._MEIPASS.
+    base = getattr(sys, "_MEIPASS", ROOT)
+    return os.path.join(base, rel)
+
+
+ICON = _resource(os.path.join("assets", "modforge.ico"))
 WS = studio.default_workspace()
 
 BG = "#0e1016"
@@ -183,6 +191,7 @@ class App(tk.Tk):
         top.pack(fill="x", pady=(4, 10))
         ttk.Label(top, text="Окружение и проекты", style="Title.TLabel").pack(side="left")
         ttk.Button(top, text="Обновить", command=self.refresh_doctor).pack(side="right")
+        ttk.Button(top, text="Папка модов…", command=self.choose_workspace).pack(side="right", padx=(0, 8))
         self.env_info = ttk.Label(self.tab_env, text="Проверяю…", style="Muted.TLabel", justify="left")
         self.env_info.pack(anchor="w")
         ttk.Label(self.tab_env, text="Найденные Fabric-проекты", style="H2.TLabel").pack(anchor="w", pady=(14, 6))
@@ -215,6 +224,27 @@ class App(tk.Tk):
         for p in self.projects:
             jar = os.path.basename(p["jar"]) if p.get("jar") else "—"
             self.tree.insert("", "end", values=(p["name"], p["path"], jar))
+
+    def choose_workspace(self):
+        global WS
+        d = filedialog.askdirectory(initialdir=WS, title="Выбери папку, где лежат Fabric-моды")
+        if not d:
+            return
+        WS = os.path.normpath(d)
+        self.projects = studio.list_mods(WS)
+        self.name_to_path = {p["name"]: p["path"] for p in self.projects}
+        self._fill_tree()
+        names = self.project_names()
+        for cb in (getattr(self, "tex_project", None), getattr(self, "build_project", None)):
+            if cb is not None:
+                cb["values"] = names
+        if names:
+            if hasattr(self, "tex_project"):
+                self.tex_project.current(0)
+            if hasattr(self, "build_project"):
+                self.build_project.current(0)
+        self.set_status("Рабочая папка: " + WS)
+        self.refresh_doctor()
 
     def refresh_doctor(self):
         def work():

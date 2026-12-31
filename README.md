@@ -1,6 +1,14 @@
 # 🛠 ModForge Studio
 
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20(.zip)-0078D4?logo=windows&logoColor=white)](https://github.com/andrey141002000-hash/modforge-studio/releases/latest)
+[![Release](https://img.shields.io/github/v/release/andrey141002000-hash/modforge-studio?include_prereleases&label=release)](https://github.com/andrey141002000-hash/modforge-studio/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **Локальный генератор ассетов и каркаса Fabric-модов для Minecraft 1.21.1.**
+
+> **Готовая Windows-версия (без установки Python):** скачай `ModForgeStudio-0.1.0-beta-windows.zip`
+> из [Releases](https://github.com/andrey141002000-hash/modforge-studio/releases/latest), распакуй и запусти `ModForgeStudio.exe`.
+> SmartScreen может предупредить (нет подписи): **Подробнее → Всё равно запустить**.
 
 ModForge Studio — это настольное приложение (Tkinter) + веб-интерфейс + CLI на одном ядре.
 Оно автоматизирует самую повторяющуюся часть моддинга: генерацию текстур, моделей,

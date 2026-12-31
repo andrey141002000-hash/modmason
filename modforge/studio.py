@@ -1,5 +1,6 @@
 """Workspace helpers: environment doctor, mod discovery, texture export, build."""
 import os
+import sys
 import json
 import shutil
 import subprocess
@@ -11,6 +12,10 @@ def default_workspace() -> str:
     env = os.environ.get("MODFORGE_WORKSPACE")
     if env:
         return os.path.abspath(env)
+    # Frozen (PyInstaller) build: use the folder containing the executable,
+    # so a portable ModForgeStudio folder can sit next to the user's mod projects.
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
     # .../<workspace>/modforge-studio -> parent is the workspace
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     return os.path.dirname(here)
