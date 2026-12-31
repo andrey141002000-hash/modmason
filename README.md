@@ -47,7 +47,7 @@ blockstate, локализации, лут-таблиц, скаффолд нов
 ## 🚀 Быстрый старт
 
 ```bash
-git clone https://github.com/<you>/modforge-studio.git
+git clone https://github.com/andrey141002000-hash/modforge-studio.git
 cd modforge-studio
 python desktop.py
 ```
