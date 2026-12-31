@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ModForge Studio</title>
+<style>
+:root{--bg:#0e1016;--panel:#171a24;--panel2:#1e2230;--line:#2a2f42;--txt:#e8ebf5;--mut:#9aa3bd;--acc:#7c5cff;--acc2:#37d0c0;--ok:#46d17d;--err:#ff6b6b;--warn:#ffc857}
+*{box-sizing:border-box} body{margin:0;font:14px/1.5 Segoe UI,Roboto,Arial;background:radial-gradient(1200px 700px at 80% -10%,#1b2140 0,var(--bg) 55%);color:var(--txt)}
+header{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(14,16,22,.85);backdrop-filter:blur(8px);z-index:5}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:900;color:#0b0d14}
+h1{font-size:17px;margin:0}.sub{color:var(--mut);font-size:12px}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent;color:var(--mut);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600}
+nav button.active{background:var(--panel2);color:var(--txt);border-color:var(--line)}
+main{max-width:1080px;margin:24px auto;padding:0 18px}
+.tab{display:none}.tab.active{display:block}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel),#141722);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 4px;font-size:15px}.card p{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 5px;font-weight:600}
+input,select{width:100%;background:#0f121b;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:9px 11px;font-size:13px}
+input[type=color]{padding:3px;height:38px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:linear-gradient(135deg,var(--acc),#5a3ff0);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:13.5px}
+.btn.sec{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+.btn:disabled{opacity:.6;cursor:wait}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;margin:3px 6px 3px 0}
+.dot{width:8px;height:8px;border-radius:50%}.ok{background:var(--ok)}.bad{background:var(--err)}.warn{background:var(--warn)}
+pre{background:#0a0c12;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:340px;font:11.5px/1.5 Consolas,monospace;color:#cdd6f4;white-space:pre-wrap}
+.moditem{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:var(--panel)}
+.moditem .n{font-weight:700}.moditem .p{color:var(--mut);font-size:11.5px;word-break:break-all}
+.moditem button{margin-left:auto}
+canvas{image-rendering:pixelated;border:1px solid var(--line);border-radius:10px;background:repeating-conic-gradient(#1a1d29 0% 25%,#141722 0% 50%) 50%/16px 16px}
+.preview{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.big{width:128px;height:128px}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--panel2);border:1px solid var(--line);padding:12px 16px;border-radius:11px;max-width:380px;display:none;z-index:20}
+.toast.err{border-color:var(--err)}.toast.ok{border-color:var(--ok)}
+.muted{color:var(--mut);font-size:12px}.kv{font-family:Consolas,monospace;font-size:12px;color:#cdd6f4}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">MF</div>
+ <div><h1>ModForge Studio</h1><div class="sub">Фабрика Fabric-модов · текстуры · скаффолд · сборка</div></div>
+ <nav>
+  <button data-tab="dash" class="active">Окружение</button>
+  <button data-tab="tex">Текстуры</button>
+  <button data-tab="new">Новый мод</button>
+  <button data-tab="build">Сборка</button>
+ </nav>
+</header>
+<main>
+ <!-- DASH -->
+ <section id="dash" class="tab active">
+  <div class="card">
+   <h2>Проверка окружения</h2><p>Java, Git, FFmpeg и найденные Fabric-проекты в рабочей папке.</p>
+   <button class="btn sec" id="refreshDoc">Обновить</button>
+   <div id="doc" style="margin-top:14px"><span class="muted">Загрузка…</span></div>
+  </div>
+ </section>
+
+ <!-- TEXTURES -->
+ <section id="tex" class="tab">
+  <div class="grid g2">
+   <div class="card">
+    <h2>Генератор текстур</h2><p>PNG в стиле Minecraft + модели/lang. Для мобов — текстуры 64×64 под классическую модель.</p>
+    <label>Проект (папка мода)</label><select id="tProject"></select>
+    <div class="row">
+     <div><label>Тип</label><select id="tKind">
+       <option value="item">Предмет 16×16</option>
+       <option value="block">Блок 16×16</option>
+       <option value="mob">Моб 64×64</option>
+     </select></div>
+     <div><label>Имя (id)</label><input id="tName" value="my_ruby"></div>
+    </div>
+    <div class="row">
+     <div><label>Основной цвет</label><input type="color" id="tPrimary" value="#7c5cff"></div>
+     <div><label>Тёмный / контур</label><input type="color" id="tSecondary" value="#2a2150"></div>
+    </div>
+    <div class="row">
+     <div><label>Акцент / ядро</label><input type="color" id="tAccent" value="#37d0c0"></div>
+     <div><label>Цвет глаз (моб)</label><input type="color" id="tEye" value="#ff5050"></div>
+    </div>
+    <div class="row">
+     <div><label>Название RU</label><input id="tLangRu" placeholder="Мой кристалл"></div>
+     <div><label>Название EN</label><input id="tLangEn" placeholder="My Crystal"></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px">
+      <button class="btn" id="tGen">Создать в моде</button>
+      <button class="btn sec" id="tPreview">Предпросмотр</button>
+    </div>
+    <p class="muted" style="margin-top:10px">Для предмета/блока также создаются model/blockstate/lang; для блока — лут-таблица. Java-регистрацию предмета/блока нужно добавить в код (или создать мод через вкладку «Новый мод»).</p>
+   </div>
+   <div class="card">
+    <h2>Предпросмотр</h2><p>Так текстура будет выглядеть (моб показан как развёртка 64×64).</p>
+    <div class="preview">
+      <canvas id="cv" width="128" height="128" class="big"></canvas>
+      <div class="muted" id="cvInfo">Нажми «Предпросмотр»</div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- NEW MOD -->
+ <section id="new" class="tab">
+  <div class="card" style="max-width:760px">
+   <h2>Создать новый Fabric-мод</h2><p>Генерирует рабочий проект 1.21.1 с предметом, блоком, креативной вкладкой, текстурами, рецептами/лутом и Gradle-обёрткой. Потом можно сразу собрать.</p>
+   <div class="row">
+    <div><label>Mod ID (латиница, _)</label><input id="mId" value="crystalcraft"></div>
+    <div><label>Название мода</label><input id="mName" value="Crystal Craft"></div>
+   </div>
+   <div class="row">
+    <div><label>Пакет Java</label><input id="mPkg" value="com.crystalcraft"></div>
+    <div><label>Папка (пусто = рядом)</label><input id="mTarget" placeholder=".../crystalcraft-mod"></div>
+   </div>
+   <div class="row">
+    <div><label>Предмет (id)</label><input id="mItem" value="crystal"></div>
+    <div><label>Блок (id)</label><input id="mBlock" value="crystal_block"></div>
+   </div>
+   <div class="row">
+    <div><label>Цвет предмета</label><input type="color" id="mItemColor" value="#e040fb"></div>
+    <div><label>Цвет блока</label><input type="color" id="mBlockColor" value="#7b1fa2"></div>
+   </div>
+   <div style="margin-top:14px"><button class="btn" id="mCreate">Создать проект</button></div>
+   <div id="mResult" style="margin-top:14px"></div>
+  </div>
+ </section>
+
+ <!-- BUILD -->
+ <section id="build" class="tab">
+  <div class="card">
+   <h2>Сборка мода</h2><p>Запускает <span class="kv">gradlew build</span> и показывает результат + путь к jar.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <select id="bProject" style="flex:1;min-width:260px"></select>
+    <button class="btn" id="bRun">Собрать</button>
+   </div>
+   <div id="bResult" style="margin-top:14px"></div>
+  </div>
+ </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let DOC=null;
+function toast(msg,type=''){const t=$('#toast');t.textContent=msg;t.className='toast '+type;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000);}
+function tab(name){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id===name));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);history.replaceState(null,'','#'+b.dataset.tab);});
+if(location.hash){const h=location.hash.slice(1);const b=[...document.querySelectorAll('nav button')].find(x=>x.dataset.tab===h);if(b)b.click();}
+
+async function api(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return r.json();}
+async function get(path){const r=await fetch(path);return r.json();}
+
+async function loadDoc(){
+ $('#doc').innerHTML='<span class="muted">Проверяю…</span>';
+ DOC=await get('/api/doctor');
+ const d=DOC;
+ const mods=d.mods||[];
+ $('#doc').innerHTML=`
+  <div style="margin-bottom:10px">
+   <span class="pill"><span class="dot ${d.java&&!d.java.includes('не найдено')?'ok':'bad'}"></span>Java: ${d.java}</span>
+   <span class="pill"><span class="dot ${d.javac&&!d.javac.includes('не найдено')?'ok':'bad'}"></span>javac: ${d.javac}</span>
+   <span class="pill"><span class="dot ${d.git&&!d.git.includes('не найдено')?'ok':'bad'}"></span>Git: ${d.git}</span>
+   <span class="pill"><span class="dot ${d.ffmpeg&&!String(d.ffmpeg).includes('не найден')?'ok':'warn'}"></span>FFmpeg: ${String(d.ffmpeg).split('\\').pop()}</span>
+  </div>
+  <div class="muted" style="margin:6px 0">Рабочая папка: <span class="kv">${d.workspace}</span></div>
+  <h3 style="margin:14px 0 8px;font-size:13px">Найденные моды (${mods.length})</h3>
+  <div id="modList"></div>`;
+ const ml=$('#modList');
+ if(!mods.length) ml.innerHTML='<div class="muted">Проекты с gradlew.bat не найдены. Создай мод во вкладке «Новый мод».</div>';
+ mods.forEach(m=>{
+  const el=document.createElement('div');el.className='moditem';
+  el.innerHTML=`<div><div class="n">${m.name}</div><div class="p">${m.path}</div>
+   <div class="p">${m.jar?'jar: '+m.jar.split('\\').pop():'jar ещё не собран'}</div></div>
+   <button class="btn sec">Собрать</button>`;
+  el.querySelector('button').onclick=()=>{tab('build');$('#bProject').value=m.path;};
+  ml.appendChild(el);
+ });
+ fillProjects(mods);
+}
+function fillProjects(mods){
+ const opts=mods.map(m=>`<option value="${m.path}">${m.name}</option>`).join('');
+ $('#tProject').innerHTML=opts; $('#bProject').innerHTML=opts;
+}
+$('#refreshDoc').onclick=loadDoc;
+
+// texture preview (client-side simple)
+function drawPreview(){
+ const kind=$('#tKind').value, cv=$('#cv'), ctx=cv.getContext('2d');
+ ctx.clearRect(0,0,128,128); ctx.imageSmoothingEnabled=false;
+ const p=$('#tPrimary').value, s=$('#tSecondary').value, a=$('#tAccent').value, e=$('#tEye').value;
+ function px(x,y,c){ctx.fillStyle=c;ctx.fillRect(x,y,1,1);}
+ if(kind==='mob'){
+   // draw 64x64 texture scaled x2 in top-left 128
+   ctx.fillStyle=p; ctx.fillRect(16,16,32,32); // head region approx
+   ctx.fillStyle=s; ctx.fillRect(20,20,24,24);
+   ctx.fillStyle=e; ctx.fillRect(22,24,4,4); ctx.fillRect(38,24,4,4);
+   ctx.fillStyle=a; ctx.fillRect(28,40,8,8);
+   $('#cvInfo').textContent='Развёртка 64×64 (упрощённый предпросмотр). Точный вид — в игре.';
+ } else {
+   ctx.fillStyle=p; ctx.fillRect(32,32,64,64);
+   ctx.fillStyle=s; ctx.fillRect(32,32,64,6); ctx.fillRect(32,90,64,6); ctx.fillRect(32,32,6,64); ctx.fillRect(90,32,6,64);
+   ctx.fillStyle=a; ctx.fillRect(56,56,16,16);
+   $('#cvInfo').textContent='Текстура 16×16, увеличена до 128.';
+ }
+}
+['tKind','tPrimary','tSecondary','tAccent','tEye'].forEach(id=>$('#'+id).addEventListener('input',drawPreview));
+$('#tPreview').onclick=drawPreview;
+
+$('#tGen').onclick=async()=>{
+ const body={project:$('#tProject').value,kind:$('#tKind').value,name:$('#tName').value,
+  primary:$('#tPrimary').value,secondary:$('#tSecondary').value,accent:$('#tAccent').value,eye:$('#tEye').value,
+  langRu:$('#tLangRu').value,langEn:$('#tLangEn').value};
+ const b=$('#tGen');b.disabled=true;b.textContent='Создаю…';
+ const r=await api('/api/texture',body);
+ b.disabled=false;b.textContent='Создать в моде';
+ if(r.ok){toast('Готово: '+r.written.length+' файлов в '+r.mod_id,'ok');}
+ else toast(r.error||'Ошибка','err');
+};
+
+$('#mCreate').onclick=async()=>{
+ const b=$('#mCreate');b.disabled=true;b.textContent='Создаю…';
+ const r=await api('/api/scaffold',{modId:$('#mId').value,name:$('#mName').value,pkg:$('#mPkg').value,
+  target:$('#mTarget').value,item:$('#mItem').value,block:$('#mBlock').value,
+  itemColor:$('#mItemColor').value,blockColor:$('#mBlockColor').value});
+ b.disabled=false;b.textContent='Создать проект';
+ const box=$('#mResult');
+ if(r.ok){box.innerHTML=`<div class="pill ok" style="background:rgba(70,209,125,.12);border-color:var(--ok)">Проект создан</div>
+  <pre>${r.target}\nГлавный класс: ${r.package}.${r.main_class}\n\nДальше: вкладка «Сборка» → выбрать этот мод → Собрать.</pre>`;
+  toast('Мод создан: '+r.target,'ok'); loadDoc();
+ } else {box.innerHTML=`<pre style="border-color:var(--err)">${r.error}</pre>`;toast(r.error,'err');}
+};
+
+$('#bRun').onclick=async()=>{
+ const project=$('#bProject').value; if(!project) return toast('Нет проекта','err');
+ const b=$('#bRun');b.disabled=true;b.textContent='Сборка… (может занять минуты)';
+ $('#bResult').innerHTML='<pre>Запускаю gradlew build…</pre>';
+ const r=await api('/api/build',{project});
+ b.disabled=false;b.textContent='Собрать';
+ $('#bResult').innerHTML=(r.ok?'<div class="pill ok" style="background:rgba(70,209,125,.12);border-color:var(--ok)">BUILD SUCCESSFUL</div>':'<div class="pill bad" style="background:rgba(255,107,107,.12);border-color:var(--err)">Сборка не удалась</div>')
+  +(r.jar?`<div class="muted" style="margin:8px 0">jar: <span class="kv">${r.jar}</span></div>`:'')
+  +`<pre>${r.tail||''}</pre>`;
+};
+
+loadDoc(); drawPreview();
+</script>
+</body>
+</html>
