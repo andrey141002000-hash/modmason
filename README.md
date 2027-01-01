@@ -1,14 +1,17 @@
 # 🛠 ModMason Studio
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20(.zip)-0078D4?logo=windows&logoColor=white)](https://github.com/andrey141002000-hash/modmason/releases/latest)
-[![Release](https://img.shields.io/github/v/release/andrey141002000-hash/modmason?include_prereleases&label=release)](https://github.com/andrey141002000-hash/modmason/releases)
+**Создавай текстуры и готовый каркас Fabric-мода для Minecraft 1.21.1 — без ручной рутины.**
+
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87%20Download-Windows%20.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/andrey141002000-hash/modmason/releases/download/v0.1.1-beta/ModMasonStudio-0.1.1-beta-windows.zip)
+[![Release](https://img.shields.io/github/v/release/andrey141002000-hash/modmason?include_prereleases&label=latest)](https://github.com/andrey141002000-hash/modmason/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**Локальный генератор ассетов и каркаса Fabric-модов для Minecraft 1.21.1.**
-
-> **Готовая Windows-версия (без установки Python):** скачай `ModMasonStudio-0.1.1-beta-windows.zip`
-> из [Releases](https://github.com/andrey141002000-hash/modmason/releases/latest), распакуй и запусти `ModMasonStudio.exe`.
-> SmartScreen может предупредить (нет подписи): **Подробнее → Всё равно запустить**.
+> **Windows (готовый exe, Python не нужен):**
+> 1. Скачай [`ModMasonStudio-0.1.1-beta-windows.zip`](https://github.com/andrey141002000-hash/modmason/releases/download/v0.1.1-beta/ModMasonStudio-0.1.1-beta-windows.zip)
+> 2. Распакуй архив
+> 3. Запусти `ModMasonStudio.exe`
+>
+> Если Windows SmartScreen предупреждает (подписи пока нет): нажми **Подробнее → Всё равно запустить**.
 
 ModMason Studio — это настольное приложение (Tkinter) + веб-интерфейс + CLI на одном ядре.
 Оно автоматизирует самую повторяющуюся часть моддинга: генерацию текстур, моделей,
