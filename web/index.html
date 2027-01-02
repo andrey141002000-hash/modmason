@@ -108,6 +108,18 @@ canvas{image-rendering:pixelated;border:1px solid var(--line);border-radius:10px
   <div class="card" style="max-width:760px">
    <h2>Создать новый Fabric-мод</h2><p>Генерирует рабочий проект 1.21.1 с предметом, блоком, креативной вкладкой, текстурами, рецептами/лутом и Gradle-обёрткой. Потом можно сразу собрать.</p>
    <div class="row">
+    <div style="flex:2"><label>Пресет</label><select id="mPreset">
+      <option value="classic">Классический (предмет + блок)</option>
+      <option value="sword">Клинок</option>
+      <option value="food">Еда с эффектом</option>
+      <option value="magic">Волшебный жезл</option>
+      <option value="armor">Комплект брони</option>
+      <option value="mob">Кастомный голем</option>
+      <option value="funcblock">Функциональный блок</option>
+      <option value="mega" selected>ВСЁ СРАЗУ (mega)</option>
+    </select></div>
+   </div>
+   <div class="row">
     <div><label>Mod ID (латиница, _)</label><input id="mId" value="crystalcraft"></div>
     <div><label>Название мода</label><input id="mName" value="Crystal Craft"></div>
    </div>
@@ -224,7 +236,7 @@ $('#mCreate').onclick=async()=>{
  const b=$('#mCreate');b.disabled=true;b.textContent='Создаю…';
  const r=await api('/api/scaffold',{modId:$('#mId').value,name:$('#mName').value,pkg:$('#mPkg').value,
   target:$('#mTarget').value,item:$('#mItem').value,block:$('#mBlock').value,
-  itemColor:$('#mItemColor').value,blockColor:$('#mBlockColor').value});
+  itemColor:$('#mItemColor').value,blockColor:$('#mBlockColor').value,preset:$('#mPreset').value});
  b.disabled=false;b.textContent='Создать проект';
  const box=$('#mResult');
  if(r.ok){box.innerHTML=`<div class="pill ok" style="background:rgba(70,209,125,.12);border-color:var(--ok)">Проект создан</div>

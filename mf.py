@@ -45,6 +45,8 @@ def main():
     s.add_argument("--item-color", default="#e040fb")
     s.add_argument("--block-color", default="#7b1fa2")
     s.add_argument("--donor", default="")
+    s.add_argument("--preset", default="classic",
+                   choices=list(scaffold.codegen.PRESETS.keys()))
 
     b = sub.add_parser("build")
     b.add_argument("project")
@@ -76,7 +78,7 @@ def main():
                     break
         info = scaffold.scaffold(args.target, args.mod_id, args.name, args.pkg,
                                  args.item, args.block, args.item_color,
-                                 args.block_color, donor)
+                                 args.block_color, donor, preset=args.preset)
         print("CREATED", json.dumps(info, ensure_ascii=False, indent=2))
     elif args.cmd == "build":
         r = studio.build_project(args.project)

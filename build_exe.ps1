@@ -3,12 +3,16 @@
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
+$ver = (python -c "from modmason import __version__; print(__version__)").Trim()
+Write-Host "Building ModMason Studio $ver"
+
 python -m pip install --upgrade pyinstaller | Out-Null
 
 python -m PyInstaller --noconfirm --clean --windowed `
   --name ModMasonStudio `
   --icon "assets\modmason.ico" `
   --add-data "assets;assets" `
+  --add-data "modmason\templates;modmason\templates" `
   --paths "." `
   desktop.py
 
@@ -20,7 +24,7 @@ if (-not (Test-Path (Join-Path $dist "ModMasonStudio.exe"))) {
 # Copy a short usage note into the release folder
 Copy-Item "RELEASE_README.txt" (Join-Path $dist "README.txt") -Force
 
-$zip = Join-Path $PSScriptRoot "dist\ModMasonStudio-0.1.1-beta-windows.zip"
+$zip = Join-Path $PSScriptRoot "dist\ModMasonStudio-$ver-windows.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $dist -DestinationPath $zip
 Write-Host "OK -> $zip"

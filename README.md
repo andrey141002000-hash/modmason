@@ -1,13 +1,14 @@
 # 🛠 ModMason Studio
 
-**Создавай текстуры и готовый каркас Fabric-мода для Minecraft 1.21.1 — без ручной рутины.**
+**Создавай текстуры и РАБОЧИЙ Fabric-мод для Minecraft 1.21.1 с готовыми фичами — без ручной рутины.**
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87%20Download-Windows%20.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/andrey141002000-hash/modmason/releases/download/v0.1.1-beta/ModMasonStudio-0.1.1-beta-windows.zip)
-[![Release](https://img.shields.io/github/v/release/andrey141002000-hash/modmason?include_prereleases&label=latest)](https://github.com/andrey141002000-hash/modmason/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87%20Download-Windows%20.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/andrey141002000-hash/modmason/releases/latest/download/ModMasonStudio-0.2.0-windows.zip)
+[![Release](https://img.shields.io/github/v/release/andrey141002000-hash/modmason?label=latest)](https://github.com/andrey141002000-hash/modmason/releases/latest)
+[![CI](https://github.com/andrey141002000-hash/modmason/actions/workflows/ci.yml/badge.svg)](https://github.com/andrey141002000-hash/modmason/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **Windows (готовый exe, Python не нужен):**
-> 1. Скачай [`ModMasonStudio-0.1.1-beta-windows.zip`](https://github.com/andrey141002000-hash/modmason/releases/download/v0.1.1-beta/ModMasonStudio-0.1.1-beta-windows.zip)
+> 1. Скачай [`ModMasonStudio-0.2.0-windows.zip`](https://github.com/andrey141002000-hash/modmason/releases/latest/download/ModMasonStudio-0.2.0-windows.zip)
 > 2. Распакуй архив
 > 3. Запусти `ModMasonStudio.exe`
 >
@@ -15,11 +16,13 @@
 
 ModMason Studio — это настольное приложение (Tkinter) + веб-интерфейс + CLI на одном ядре.
 Оно автоматизирует самую повторяющуюся часть моддинга: генерацию текстур, моделей,
-blockstate, локализации, лут-таблиц, скаффолд нового Fabric-проекта и запуск сборки Gradle.
+blockstate, локализации, лут-таблиц, рецептов, скаффолд нового Fabric-проекта с **рабочими
+пресетами Java-логики** и запуск сборки Gradle.
 
-> Статус: **0.1.1-beta**. Инструмент уже рабочий и им можно пользоваться, но генерация
-> Java-логики пока минимальна (каркас предмета/блока). Сложные мобы/GUI/измерения
-> генерируются как ассеты, а логика дописывается вручную.
+> Статус: **0.2.0**. Из сгенерированного проекта сразу получается играбельный мод:
+> пресеты «клинок / еда / волшебный жезл / комплект брони / кастомный моб /
+> функциональный блок» или **«ВСЁ СРАЗУ»**. Gradle Wrapper встроен — отдельный
+> Gradle и проекты-доноры не нужны.
 
 ![ModMason Studio — окружение](docs/screenshots/studio.png)
 
@@ -39,9 +42,21 @@ blockstate, локализации, лут-таблиц, скаффолд нов
   - моб `64×64` под классическую бипед-модель (глаза, ядро на груди, тени граней);
   - автоматически создаются `item/block model`, `blockstate`, `lang` (RU/EN),
     а для блока — ещё и лут-таблица.
-- **Скаффолд нового мода 1.21.1**: Gradle-обёртка, `fabric.mod.json`, главный класс
-  с предметом, блоком и креативной вкладкой, текстуры, модели, лут.
-- **Сборка из UI**: потоковый лог `gradlew build`, статус и путь к `build/libs/*.jar`.
+- **Скаффолд нового мода 1.21.1**: встроенный **Gradle Wrapper 8.10.2** (не нужен
+  системный Gradle и проекты-доноры), `fabric.mod.json` с иконкой, главный класс,
+  креативная вкладка, текстуры, модели, рецепты, лут.
+- **Пресеты с РАБОЧЕЙ Java-логикой** (генерируются валидные исходники 1.21.1):
+  - ⚔️ **Клинок** — `SwordItem` с характеристиками и рецептом;
+  - 🍎 **Еда** — `FoodComponent` с эффектом регенерации;
+  - ⚡ **Волшебный жезл** — молния в точке взгляда, лечение, кулдаун;
+  - 🛡 **Комплект брони** — свой `ArmorMaterial`, 4 предмета, рецепты;
+  - 🐾 **Кастомный враждебный голем** — сущность, цели ИИ, модель/рендер, яйцо призыва, лут;
+  - 💡 **Функциональный блок-лампа** — ПКМ накладывает свечение и скорость;
+  - 🎁 **«ВСЁ СРАЗУ» (`mega`)** — все пресеты в одном моде.
+- **Сборка из UI**: потоковый лог `gradlew build`, статус и путь к `build/libs/*.jar`,
+  кнопка **«Создать и собрать»**.
+- **Качество**: unit-тесты генератора (`tests/`) и GitHub Actions CI с реальной
+  Gradle-сборкой сгенерированного `mega`-мода.
 - Всё генерируется **локально**, без сети и внешних Python-библиотек.
 
 ---
@@ -84,11 +99,15 @@ python app.py
 
 ## 🧭 Как пользоваться
 
-1. Вкладка **«Окружение»** — проверь Java и найденные Fabric-проекты.
-2. **«Новый мод»** — задай ID/название/пакет и цвета → **Создать проект**.
-3. **«Текстуры»** — выбери проект, тип (предмет/блок/моб), имя и цвета → **Создать в моде**.
-   Файлы сразу попадут в `src/main/resources/assets/<modid>/...`.
+1. Вкладка **«Окружение»** — проверь Java 21 и найденные Fabric-проекты.
+2. **«Новый мод»** — выбери **пресет**, задай ID/название/пакет и цвета →
+   **Создать проект** (или сразу **Создать и собрать**).
+3. **«Текстуры»** — (необязательно) выбери проект, тип (предмет/блок/моб), имя и цвета →
+   **Создать в моде**. Файлы сразу попадут в `src/main/resources/assets/<modid>/...`.
 4. **«Сборка»** — выбери проект → **Собрать** → дождись `BUILD SUCCESSFUL` и забери jar из `build/libs`.
+
+> Первый запуск `gradlew build` докачивает Fabric/Minecraft-зависимости в кэш Gradle;
+> последующие сборки быстрее. Wrapper уже лежит в каждом проекте.
 
 ---
 
@@ -100,10 +119,22 @@ python mf.py list
 python mf.py texture <путь_к_моду> item  my_gem   --primary "#7c5cff"
 python mf.py texture <путь_к_моду> block my_ore   --primary "#37d0c0"
 python mf.py texture <путь_к_моду> mob   boss     --primary "#608450" --eye "#ff5050"
-python mf.py scaffold <папка> mymod "My Mod" com.mymod
+python mf.py scaffold <папка> mymod "My Mod" com.mymod --preset mega
+# пресеты: classic sword food magic armor mob funcblock mega
 python mf.py build <путь_к_моду>
 python mf.py serve
 ```
+
+## 🧪 Тесты и CI
+
+```bash
+python -m unittest discover -s tests -v
+# медленный тест реальной Gradle-сборки сгенерированного мода:
+set MODMASON_RUN_GRADLE=1 && python -m unittest discover -s tests
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) гоняет тесты на Python 3.11/3.12
+и отдельным джобом генерирует `mega`-пресет и собирает его через JDK 21 + Gradle.
 
 ---
 
@@ -119,9 +150,14 @@ modmason/
 ├─ install_shortcut.ps1    # ярлык на рабочий стол
 ├─ assets/modmason.ico     # иконка
 ├─ web/index.html          # веб-интерфейс
+├─ tests/test_generator.py # структурные тесты всех пресетов
+├─ .github/workflows/ci.yml
 └─ modmason/
    ├─ pngutil.py           # PNG-кодировщик + процедурные текстуры
-   ├─ scaffold.py          # генерация Fabric-проекта
+   ├─ codegen.py           # пресеты: Java-код, модели, рецепты, лут, lang
+   ├─ scaffold.py          # Gradle-каркас, wrapper, fabric.mod.json, иконка
+   ├─ resources.py         # поиск templates (dev/PyInstaller)
+   ├─ templates/wrapper/   # встроенный Gradle Wrapper 8.10.2
    └─ studio.py            # doctor, список модов, экспорт ассетов, сборка
 ```
 
@@ -130,20 +166,25 @@ modmason/
 ## 🧩 Как это устроено
 
 - `pngutil.py` пишет валидные PNG **без Pillow** (zlib + struct) и рисует пиксельные текстуры.
-- `scaffold.py` генерирует минимальный, но **реально собираемый** Fabric 1.21.1 мод
-  (Gradle Wrapper копируется из существующего проекта или добавляется вручную).
+- `codegen.py` по пресету собирает **реально компилируемый** Java-код 1.21.1
+  (сигнатуры сверены с эталонными модами) и все ресурсы.
+- `scaffold.py` добавляет Gradle Wrapper из `modmason/templates/wrapper`
+  (или из проекта-донора), `fabric.mod.json`, иконку и манифест.
 - `studio.py` находит проекты по наличию `gradlew.bat`, мерджит `lang/*.json`,
   создаёт модели/blockstate/лут и запускает `gradlew build`.
-- Desktop и веб делят одно ядро `modmason/`, поэтому результаты идентичны.
+- Desktop, веб и CLI делят одно ядро `modmason/`, поэтому результаты идентичны.
 
 ---
 
 ## ⚠️ Ограничения beta
 
-- Скаффолд создаёт **предмет + блок + креативную вкладку**; генерация мобов/сущностей,
-  GUI, измерений и сетевых пакетов пока не автоматизирована.
+- Пресеты покрывают частые случаи (меч, еда, жезл, броня, один базовый моб, блок);
+  GUI-экраны, измерения, сетевые пакеты и сложные ИИ/анимации пока генерируются
+  только как точки расширения — логику сложнее дописывать вручную.
 - Текстуры мобов — это **развёртка 64×64 под классическую бипед-модель**; для кастомных
   моделей нужен Blockbench/GeckoLib.
+- У брони генерируются предметные иконки; на модели игрока используются ванильные
+  слои брони (материал зарегистрирован как собственный).
 - Нет установщика и подписи кода; SmartScreen может предупреждать при первом запуске.
 - Пути и лаунчеры ориентированы на Windows.
 

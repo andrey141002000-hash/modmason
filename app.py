@@ -81,7 +81,8 @@ class Handler(BaseHTTPRequestHandler):
                     block=data.get("block") or "ruby_block",
                     item_color=data.get("itemColor") or "#e040fb",
                     block_color=data.get("blockColor") or "#7b1fa2",
-                    donor=_donor(ws))
+                    donor=_donor(ws),
+                    preset=data.get("preset") or "classic")
                 return self._send(200, {"ok": True, **info})
 
             if self.path == "/api/texture":

@@ -4,6 +4,7 @@ Uses the same modmason core as the web app. No third-party packages.
 Run:  pythonw desktop.py   or   python desktop.py
 """
 import os
+import re
 import sys
 import subprocess
 import threading
@@ -12,6 +13,10 @@ import ctypes
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from modmason import studio, scaffold  # noqa: E402
+from modmason import __version__ as APP_VERSION  # noqa: E402
+
+PRESET_KEYS = list(scaffold.codegen.PRESETS.keys())
+PRESET_LABELS = scaffold.codegen.PRESET_RU
 
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(1)
@@ -50,7 +55,7 @@ ACC2 = "#37d0c0"
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("ModMason Studio v0.1.1-beta — Fabric Mod Factory")
+        self.title(f"ModMason Studio v{APP_VERSION} — Fabric Mod Factory")
         self.geometry("1120x760")
         self.minsize(960, 640)
         self.configure(bg=BG)
@@ -137,7 +142,8 @@ class App(tk.Tk):
         m.add_cascade(label="Файл", menu=fm)
         hm = tk.Menu(m, tearoff=0, bg=PANEL, fg=TXT, activebackground=ACC, activeforeground="#fff")
         hm.add_command(label="О ModMason Studio", command=lambda: messagebox.showinfo(
-            "О программе", "ModMason Studio 0.1.1-beta\nЛокальная фабрика Fabric-модов (1.21.1).\n"
+            "О программе", f"ModMason Studio {APP_VERSION}\nЛокальная фабрика Fabric-модов (1.21.1).\n"
+                           "Пресеты: меч, еда, жезл, броня, моб, функциональный блок.\n"
                            "Текстуры, скаффолд, сборка, диагностика."))
         m.add_cascade(label="Помощь", menu=hm)
         self.config(menu=m)
@@ -183,6 +189,12 @@ class App(tk.Tk):
                 var.set(c)
                 swatch.config(bg=c)
         ttk.Button(parent, text="…", width=3, command=pick).grid(row=row, column=3, padx=2)
+
+        def on_type(*_):
+            c = var.get().strip()
+            if re.fullmatch(r"#?[0-9a-fA-F]{6}", c):
+                swatch.config(bg=c if c.startswith("#") else "#" + c)
+        var.trace_add("write", on_type)
         return var
 
     # ---------- ENV TAB ----------
@@ -395,20 +407,36 @@ class App(tk.Tk):
         card.pack(fill="x")
         ttk.Label(card, text="Создать новый Fabric-мод 1.21.1", style="H2.TLabel").grid(
             row=0, column=0, columnspan=4, sticky="w")
-        ttk.Label(card, text="Рабочий каркас: предмет, блок, креативная вкладка, текстуры, модели, лут, Gradle.",
+        ttk.Label(card, text="Рабочий каркас + выбранный пресет: код, текстуры, модели, рецепты, лут, Gradle Wrapper.",
                   style="Muted.TLabel").grid(row=1, column=0, columnspan=4, sticky="w", pady=(0, 10))
 
-        self.n_id = self._entry(card, 2, "Mod ID", "crystalcraft")
-        self.n_name = self._entry(card, 3, "Название", "Crystal Craft")
-        self.n_pkg = self._entry(card, 4, "Java-пакет", "com.crystalcraft")
-        self.n_target = self._entry(card, 5, "Папка (пусто = рядом)", "")
-        self.n_item = self._entry(card, 6, "Предмет id", "crystal")
-        self.n_block = self._entry(card, 7, "Блок id", "crystal_block")
-        self.n_ic = self.color_row(card, 8, "Цвет предмета", "#e040fb")
-        self.n_bc = self.color_row(card, 9, "Цвет блока", "#7b1fa2")
-        ttk.Button(card, text="Создать проект", style="Accent.TButton",
-                   command=self.create_mod).grid(row=10, column=0, columnspan=4, sticky="we", pady=(14, 0))
+        ttk.Label(card, text="Пресет").grid(row=2, column=0, sticky="w", pady=5, padx=(0, 8))
+        self.n_preset = ttk.Combobox(card, state="readonly", width=42, values=[
+            PRESET_LABELS[k] for k in PRESET_KEYS])
+        self.n_preset.current(0)
+        self.n_preset.grid(row=2, column=1, columnspan=3, sticky="we", pady=5)
+        self.n_preset.bind("<<ComboboxSelected>>", lambda _e: self._preset_hint())
+        self.n_preset_hint = ttk.Label(card, text="", style="Muted.TLabel", wraplength=640, justify="left")
+        self.n_preset_hint.grid(row=3, column=0, columnspan=4, sticky="w", pady=(0, 6))
+
+        self.n_id = self._entry(card, 4, "Mod ID", "crystalcraft")
+        self.n_name = self._entry(card, 5, "Название", "Crystal Craft")
+        self.n_pkg = self._entry(card, 6, "Java-пакет", "com.crystalcraft")
+        self.n_target = self._entry(card, 7, "Папка (пусто = рядом)", "")
+        self.n_item = self._entry(card, 8, "Предмет id", "crystal")
+        self.n_block = self._entry(card, 9, "Блок id", "crystal_block")
+        self.n_ic = self.color_row(card, 10, "Цвет предмета", "#e040fb")
+        self.n_bc = self.color_row(card, 11, "Цвет блока", "#7b1fa2")
+
+        btns = ttk.Frame(card)
+        btns.grid(row=12, column=0, columnspan=4, sticky="we", pady=(14, 0))
+        ttk.Button(btns, text="Создать проект", style="Accent.TButton",
+                   command=lambda: self.create_mod(False)).pack(side="left")
+        ttk.Button(btns, text="Создать и собрать",
+                   command=lambda: self.create_mod(True)).pack(side="left", padx=8)
+        ttk.Button(btns, text="Открыть папку", command=self.open_new_folder).pack(side="left")
         card.columnconfigure(1, weight=1)
+        self._preset_hint()
 
         out = ttk.Frame(wrap)
         out.pack(fill="both", expand=True, pady=(12, 0))
@@ -417,14 +445,43 @@ class App(tk.Tk):
                                                  font=("Consolas", 9))
         self.new_log.pack(fill="both", expand=True)
 
+    def _preset_key(self) -> str:
+        try:
+            return PRESET_KEYS[self.n_preset.current()]
+        except Exception:
+            return "classic"
+
+    def _preset_hint(self):
+        key = self._preset_key()
+        feats = scaffold.codegen.PRESETS.get(key, [])
+        if not feats:
+            txt = "Базовый мод: один предмет и один блок с текстурами, рецептами и креативной вкладкой."
+        else:
+            names = {"sword": "клинок", "food": "еда", "magic": "жезл",
+                     "armor": "броня", "mob": "кастомный моб", "funcblock": "функциональный блок"}
+            txt = "В набор входят: " + ", ".join(names.get(f, f) for f in feats) + "."
+        self.n_preset_hint.config(text=txt)
+
+    def open_new_folder(self):
+        target = self.n_target.get().strip() or os.path.join(WS, self.n_id.get().strip() + "-mod")
+        path = target if os.path.isdir(target) else WS
+        try:
+            os.startfile(path)
+        except Exception as e:
+            messagebox.showerror("Папка", str(e))
+
     def _entry(self, parent, row, label, default):
         ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", pady=5, padx=(0, 8))
         v = tk.StringVar(value=default)
         ttk.Entry(parent, textvariable=v).grid(row=row, column=1, columnspan=3, sticky="we", pady=5)
         return v
 
-    def create_mod(self):
+    def create_mod(self, then_build: bool = False):
         mod_id = self.n_id.get().strip().lower()
+        if not re.fullmatch(r"[a-z0-9_]+", mod_id or ""):
+            messagebox.showwarning("Mod ID", "Mod ID: только строчные буквы, цифры и подчёркивание.")
+            return None
+        pkg = self.n_pkg.get().strip() or f"com.{mod_id}"
         target = self.n_target.get().strip() or os.path.join(WS, mod_id + "-mod")
         donor = None
         for cand in ("echo-hunt-mod", "abyss-elevator-mod"):
@@ -432,23 +489,37 @@ class App(tk.Tk):
             if os.path.exists(os.path.join(p, "gradlew.bat")):
                 donor = p
                 break
+        preset = self._preset_key()
         self.new_log.delete("1.0", "end")
-        self.new_log.insert("end", "Создаю проект в " + target + " ...\n")
+        self.new_log.insert("end", f"Создаю проект ({preset}) в {target} ...\n")
         self.update_idletasks()
         try:
             info = scaffold.scaffold(
                 target, mod_id, self.n_name.get().strip() or mod_id,
-                self.n_pkg.get().strip(), self.n_item.get().strip(), self.n_block.get().strip(),
-                self.n_ic.get(), self.n_bc.get(), donor)
+                pkg, self.n_item.get().strip() or "ruby",
+                self.n_block.get().strip() or "ruby_block",
+                self.n_ic.get(), self.n_bc.get(), donor, preset=preset)
         except Exception as e:
             self.new_log.insert("end", f"ОШИБКА: {e.__class__.__name__}: {e}\n")
             messagebox.showerror("Создание мода", str(e))
-            return
-        self.new_log.insert("end", "Готово!\n" + str(info) +
-                            "\n\nДальше: вкладка «Сборка» → выбрать мод → Собрать.\n")
+            return None
+        feats = ", ".join(info.get("features", [])) or "base"
+        self.new_log.insert("end", "Готово! Пресет: " + preset + f" [{feats}]\n" +
+                            "Wrapper: " + str(info.get("wrapper")) + "\n")
         self.set_status("Мод создан: " + target)
-        messagebox.showinfo("Готово", "Проект создан:\n" + target)
         self.refresh_projects()
+        if then_build:
+            name = os.path.basename(target)
+            if name in self.project_names():
+                self.nb.select(self.tab_build)
+                self.build_project.set(name)
+                self.start_build()
+            else:
+                messagebox.showinfo("Готово", "Проект создан, но не найден списком для сборки:\n" + target)
+        else:
+            messagebox.showinfo("Готово", "Проект создан:\n" + target +
+                                "\n\nДальше: вкладка «Сборка» → Собрать (или «Создать и собрать»).")
+        return target
 
     # ---------- BUILD TAB ----------
     def _build_build_tab(self):

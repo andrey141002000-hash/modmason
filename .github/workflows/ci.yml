@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  generator-tests:
+    name: Generator tests (Python ${{ matrix.python }})
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  generated-mod-build:
+    name: Generate mega preset and build with Gradle
+    runs-on: windows-latest
+    needs: generator-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Generate mega mod
+        run: python mf.py scaffold ci-generated/demo_mod DemoMod com.demo --preset mega
+      - name: Build generated mod
+        working-directory: ci-generated/demo_mod
+        run: .\gradlew.bat build --console=plain --no-daemon
+      - name: Upload generated jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-mod-jar
+          path: ci-generated/demo_mod/build/libs/*.jar
+          if-no-files-found: error
