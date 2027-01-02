@@ -34,7 +34,7 @@ jobs:
           distribution: temurin
           java-version: "21"
       - name: Generate mega mod
-        run: python mf.py scaffold ci-generated/demo_mod DemoMod com.demo --preset mega
+        run: python mf.py scaffold ci-generated/demo_mod demo_mod "Demo Mod" com.demo --preset mega
       - name: Build generated mod
         working-directory: ci-generated/demo_mod
         run: .\gradlew.bat build --console=plain --no-daemon
